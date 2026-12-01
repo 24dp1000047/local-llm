@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Qwen3 4B • Scientific Visual Glass UI</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for Scientific Equations -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Markdown, Syntax Highlighting, Mermaid, Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/styles/github-dark.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/highlight.js@11.9.0/lib/core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Ambient Glassmorphism Aurora Backdrop -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Collapsible Glass Sidebar -->
+    <aside id="sidebar" class="sidebar glass-panel">
+      <div class="sidebar-header">
+        <button id="newChatBtn" class="new-chat-btn glass-btn" title="Start a new chat">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+          </svg>
+          <span>New chat</span>
+        </button>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" title="Close sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-section-label">Scientific Presets</div>
+      <div class="preset-list">
+        <button class="preset-item" data-prompt="Explain how to build a 2-input diode AND gate on a breadboard with components, equations, and circuit flow.">
+          <span class="preset-dot cyan"></span>
+          <span>Diode AND Gate Circuit</span>
+        </button>
+        <button class="preset-item" data-prompt="Explain an RC low-pass filter with component cards, cutoff frequency equation, and frequency response chart.">
+          <span class="preset-dot emerald"></span>
+          <span>RC Low-Pass Filter + Plot</span>
+        </button>
+        <button class="preset-item" data-prompt="Explain photosynthesis light-dependent reactions visually with molecular cards, chemical equation, and Mermaid diagram.">
+          <span class="preset-dot violet"></span>
+          <span>Photosynthesis Pathway</span>
+        </button>
+        <button class="preset-item" data-prompt="Explain quantum harmonic oscillator energy levels with equations and visual breakdown.">
+          <span class="preset-dot amber"></span>
+          <span>Quantum Oscillator</span>
+        </button>
+      </div>
+
+      <div class="sidebar-section-label">Chat History</div>
+      <div id="chatHistoryList" class="chat-history-list"></div>
+
+      <div class="sidebar-footer">
+        <button id="openSettingsBtn" class="settings-pill glass-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Model &amp; Local Setup</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Chat Area -->
+    <main class="main-area">
+      <!-- Top Frosted Glass Header -->
+      <header class="top-bar glass-panel">
+        <div class="top-left">
+          <button id="toggleSidebarBtn" class="icon-btn" title="Toggle sidebar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="3"/>
+              <line x1="9" y1="3" x2="9" y2="21"/>
+            </svg>
+          </button>
+
+          <div id="modelPill" class="model-pill glass-btn" title="Click to configure local Qwen3 4B">
+            <span id="statusDot" class="status-dot"></span>
+            <span id="modelLabel">Qwen3 4B</span>
+            <span id="providerBadge" class="provider-badge">Local</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="top-right">
+          <label class="toggle-chip glass-btn" title="Format responses with visual cards, equations & diagrams">
+            <input type="checkbox" id="scientificToggle" checked />
+            <span class="chip-dot"></span>
+            <span>Scientific Visual</span>
+          </label>
+          <label class="toggle-chip glass-btn" title="Enable deep <think> reasoning (slower, off for fast replies)">
+            <input type="checkbox" id="thinkingToggle" />
+            <span class="chip-dot violet"></span>
+            <span>Think</span>
+          </label>
+        </div>
+      </header>
+
+      <!-- Scrollable Messages Container -->
+      <div id="chatScroll" class="chat-scroll">
+        <!-- Welcome Hero (shown when empty) -->
+        <div id="emptyState" class="empty-state">
+          <div class="hero-badge glass-panel">
+            <span class="pulse-ring"></span>
+            <span>Local Scientific AI • Qwen3 4B</span>
+          </div>
+          <h1>What shall we explore?</h1>
+          <p class="hero-sub">
+            Ask any physics, electronics, chemistry, or biology question. Answers render with
+            <strong>visual component cards</strong>, <strong>LaTeX equations</strong>, <strong>diagrams</strong>, and <strong>charts</strong>.
+          </p>
+          <div id="connectionBanner" class="connection-banner glass-panel hidden">
+            <div class="banner-text">
+              <strong>Ollama not detected at localhost:11434.</strong>
+              <span>Run <code>ollama pull qwen3:4b</code> and start Ollama, or try <strong>Demo Mode</strong> right now.</span>
+            </div>
+            <button id="enableDemoBtn" class="demo-btn">Use Demo Mode</button>
+          </div>
+          <div class="quick-cards">
+            <button class="quick-card glass-panel" data-prompt="Explain how to build a 2-input diode AND gate on a breadboard with components, equations, and circuit flow.">
+              <div class="qc-title">Diode AND Gate</div>
+              <div class="qc-desc">Breadboard parts, 1N4148 diodes &amp; logic</div>
+            </button>
+            <button class="quick-card glass-panel" data-prompt="Explain an RC low-pass filter with component cards, cutoff frequency equation, and frequency response chart.">
+              <div class="qc-title">RC Low-Pass Filter</div>
+              <div class="qc-desc">Cutoff math &amp; live Bode curve</div>
+            </button>
+            <button class="quick-card glass-panel" data-prompt="Explain how CRISPR-Cas9 gene editing works with visual cards and a step-by-step Mermaid diagram.">
+              <div class="qc-title">CRISPR-Cas9</div>
+              <div class="qc-desc">Molecular mechanism &amp; pathway</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Messages Stream -->
+        <div id="messagesContainer" class="messages-container"></div>
+      </div>
+
+      <!-- Scroll to bottom floating glass circle (like screenshot) -->
+      <button id="scrollBottomBtn" class="scroll-bottom-btn glass-panel hidden" title="Scroll to bottom">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 5v14M5 12l7 7 7-7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <!-- Floating ChatGPT-style Glass Composer -->
+      <div class="composer-wrapper">
+        <div id="imagePreviewBar" class="image-preview-bar hidden"></div>
+        <div class="composer-pill glass-panel">
+          <input type="file" id="imageInput" accept="image/*" multiple hidden />
+          <button id="attachBtn" class="composer-icon-btn" title="Attach image">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 5v14M5 12h14" stroke-linecap="round"/>
+            </svg>
+          </button>
+
+          <textarea
+            id="promptInput"
+            rows="1"
+            placeholder="Send a message"
+            autocomplete="off"
+          ></textarea>
+
+          <button id="micBtn" class="composer-icon-btn" title="Voice input">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="23"/>
+              <line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+          </button>
+
+          <button id="sendBtn" class="send-btn" title="Send message" disabled>
+            <svg id="sendIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path d="M12 19V5M5 12l7-7 7 7" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <svg id="stopIcon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="6" width="12" height="12" rx="2"/>
+            </svg>
+          </button>
+        </div>
+        <div class="composer-hint">Qwen3 4B runs locally • Press <kbd>Enter</kbd> to send, <kbd>Shift+Enter</kbd> for new line</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Visual Zoom Lightbox Modal -->
+  <div id="lightboxModal" class="modal-backdrop hidden">
+    <div class="lightbox-card glass-panel">
+      <button id="closeLightboxBtn" class="icon-btn lightbox-close" title="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div id="lightboxContent" class="lightbox-content"></div>
+      <div id="lightboxCaption" class="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <!-- Glass Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h2>Local Qwen3 4B Settings</h2>
+        <button id="closeSettingsBtn" class="icon-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>Backend Provider</span>
+          <select id="providerSelect">
+            <option value="ollama">Ollama (Local Default)</option>
+            <option value="openai">OpenAI-Compatible (LM Studio / llama.cpp)</option>
+            <option value="demo">Built-in Scientific Demo Mode</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Base URL</span>
+          <input type="text" id="baseUrlInput" value="http://localhost:11434" />
+        </label>
+
+        <label class="field">
+          <span>Model Name</span>
+          <input type="text" id="modelNameInput" value="qwen3:4b" />
+          <div id="detectedModels" class="detected-models"></div>
+        </label>
+
+        <label class="field">
+          <span>Temperature: <strong id="tempValue">0.6</strong></span>
+          <input type="range" id="tempSlider" min="0" max="1.2" step="0.1" value="0.6" />
+        </label>
+
+        <div class="setup-box">
+          <div class="setup-title">Quick Local Setup (Ollama)</div>
+          <code>ollama pull qwen3:4b</code>
+          <p>Install Ollama from <strong>ollama.com</strong>, pull Qwen3 4B, and click <strong>Test &amp; Save</strong>.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="testSaveBtn" class="primary-glass-btn">Test &amp; Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
